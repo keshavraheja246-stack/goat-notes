@@ -92,7 +92,15 @@ function AskAIButton({ user }: Props) {
   return (
     <Dialog open={open} onOpenChange={handleOnOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="secondary">Ask AI</Button>
+        <Button
+          className="relative h-10 w-15 overflow-hidden border-0 bg-cover bg-center text-white hover:opacity-90"
+          style={{
+            backgroundImage: "url('/gemini.png')",
+          }}
+        >
+          <span className="absolute inset-0 bg-black/30" />
+          <span className="relative z-10 font-semibold">Ask AI</span>
+        </Button>
       </DialogTrigger>
       <DialogContent
         className="custom-scrollbar flex h-[85vh] max-w-4xl flex-col overflow-y-auto"

@@ -1,3 +1,4 @@
+
 import { shadow } from "@/styles/utils";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ async function Header() {
 
   return (
     <header
-      className="bg-popover relative flex h-24 w-full items-center justify-between px-3 sm:px-8"
+      className="bg-blue-950 text-white relative flex h-20 w-full items-center justify-between px-3 sm:px-8"
       style={{
         boxShadow: shadow,
       }}
@@ -22,14 +23,14 @@ async function Header() {
       <Link className="flex items-end gap-2" href="/">
         <Image
           src="/goatius.png"
-          height={60}
-          width={60}
+          height={70}
+          width={70}
           alt="logo"
           className="rounded-full"
           priority
         />
 
-        <h1 className="flex flex-col pb-1 text-2xl font-semibold leading-6">
+        <h1 className="flex flex-col pb-1 text-3xl font-bold tracking-wide leading-7">
           GOAT <span>Notes</span>
         </h1>
       </Link>
@@ -56,3 +57,4 @@ async function Header() {
 }
 
 export default Header;
+

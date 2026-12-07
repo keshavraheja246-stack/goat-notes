@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -13,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "./ui/button";
 import { Loader2, Trash2 } from "lucide-react";
-import { useTransition } from "react";
+import { useRef, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { deleteNoteAction } from "@/actions/notes";
@@ -29,6 +30,8 @@ function DeleteNoteButton({ noteId, deleteNoteLocally }: Props) {
   const noteIdParam = useSearchParams().get("noteId") || "";
 
   const [isPending, startTransition] = useTransition();
+
+  const deleteButtonRef = useRef<HTMLButtonElement>(null);
 
   const handleDeleteNote = () => {
     startTransition(async () => {
@@ -55,6 +58,7 @@ function DeleteNoteButton({ noteId, deleteNoteLocally }: Props) {
       }
     });
   };
+
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -65,19 +69,29 @@ function DeleteNoteButton({ noteId, deleteNoteLocally }: Props) {
           <Trash2 />
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+
+      <AlertDialogContent
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          deleteButtonRef.current?.focus();
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>
             Are you sure you want to delete this note?
           </AlertDialogTitle>
+
           <AlertDialogDescription>
             This action cannot be undone. This will permanently delete your note
             from our servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
+
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
+
           <AlertDialogAction
+            ref={deleteButtonRef}
             onClick={handleDeleteNote}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90 w-24"
           >
@@ -90,3 +104,4 @@ function DeleteNoteButton({ noteId, deleteNoteLocally }: Props) {
 }
 
 export default DeleteNoteButton;
+

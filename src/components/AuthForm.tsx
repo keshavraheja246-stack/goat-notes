@@ -51,8 +51,9 @@ function AuthForm({ type }: Props) {
     <form action={handleSubmit}>
       <CardContent className="grid w-full items-center gap-4">
         <div className="flex flex-col space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email" className="text-slate-300">Email</Label>
           <Input
+            className="text-white"
             id="email"
             name="email"
             placeholder="Enter your email"
@@ -62,8 +63,9 @@ function AuthForm({ type }: Props) {
           />
         </div>
         <div className="flex flex-col space-y-1.5">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password" className="text-slate-300">Password</Label>
           <Input
+            className="text-white"
             id="password"
             name="password"
             placeholder="Enter your password"
@@ -83,7 +85,7 @@ function AuthForm({ type }: Props) {
             "Sign Up"
           )}
         </Button>
-        <p className="text-xs">
+        <p className="text-sky-300">
           {isLoginForm
             ? "Don't have an account yet?"
             : "Already have an account?"}{" "}

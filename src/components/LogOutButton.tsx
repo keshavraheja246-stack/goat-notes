@@ -36,7 +36,7 @@ function LogOutButton() {
       variant="outline"
       onClick={handleLogOut}
       disabled={loading}
-      className="w-24"
+      className="w-24 text-black"
     >
       {loading ? <Loader2 className="animate-spin" /> : "Log Out"}
     </Button>

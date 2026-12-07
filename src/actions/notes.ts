@@ -3,8 +3,7 @@
 import { getUser } from "@/auth/server";
 import { prisma } from "@/db/prisma";
 import { handleError } from "@/lib/utils";
-import openai from "@/openai";
-import { ChatCompletionMessageParam } from "openai/resources/index.mjs";
+import gemini from "@/gemini";
 
 export const createNoteAction = async (noteId: string) => {
   try {
@@ -74,7 +73,7 @@ export const askAIAboutNotesAction = async (
   }
 
   const formattedNotes = notes
-    .map((note) =>
+    .map((note: { text: string; createdAt: Date; updatedAt: Date }) =>
       `
       Text: ${note.text}
       Created at: ${note.createdAt}
@@ -83,38 +82,47 @@ export const askAIAboutNotesAction = async (
     )
     .join("\n");
 
-  const messages: ChatCompletionMessageParam[] = [
-    {
-      role: "developer",
-      content: `
-          You are a helpful assistant that answers questions about a user's notes. 
-          Assume all questions are related to the user's notes. 
-          Make sure that your answers are not too verbose and you speak succinctly. 
-          Your responses MUST be formatted in clean, valid HTML with proper structure. 
-          Use tags like <p>, <strong>, <em>, <ul>, <ol>, <li>, <h1> to <h6>, and <br> when appropriate. 
-          Do NOT wrap the entire response in a single <p> tag unless it's a single paragraph. 
-          Avoid inline styles, JavaScript, or custom attributes.
-          
-          Rendered like this in JSX:
-          <p dangerouslySetInnerHTML={{ __html: YOUR_RESPONSE }} />
-    
-          Here are the user's notes:
-          ${formattedNotes}
-          `,
-    },
-  ];
+  const systemInstruction = `
+    You are a helpful assistant that answers questions about a user's notes.
+
+    Assume all questions are related to the user's notes.
+
+    Make sure that your answers are not too verbose and you speak succinctly.
+
+    Your responses MUST be formatted in clean, valid HTML with proper structure.
+    Use tags like <p>, <strong>, <em>, <ul>, <ol>, <li>, <h1> to <h6>, and <br> when appropriate.
+
+    Do NOT wrap the entire response in a single <p> tag unless it's a single paragraph.
+    Avoid inline styles, JavaScript, or custom attributes.
+
+    Here are the user's notes:
+    ${formattedNotes}
+  `;
+
+  // Convert the conversation into Gemini's format
+  const contents = [];
 
   for (let i = 0; i < newQuestions.length; i++) {
-    messages.push({ role: "user", content: newQuestions[i] });
+    contents.push({
+      role: "user",
+      parts: [{ text: newQuestions[i] }],
+    });
+
     if (responses.length > i) {
-      messages.push({ role: "assistant", content: responses[i] });
+      contents.push({
+        role: "model",
+        parts: [{ text: responses[i] }],
+      });
     }
   }
 
-  const completion = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages,
+  const result = await gemini.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents,
+    config: {
+      systemInstruction,
+    },
   });
 
-  return completion.choices[0].message.content || "A problem has occurred";
+  return result.text || "A problem has occurred";
 };

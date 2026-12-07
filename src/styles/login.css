@@ -1,0 +1,43 @@
+.goat-background {
+    position: absolute;
+    object-fit: contain;
+    opacity: 0.16;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: floatGoat 6s ease-in-out infinite;
+}
+
+.goat-one {
+    width: 180px;
+    height: 180px;
+    top: 12%;
+    left: 7%;
+}
+
+.goat-two {
+    width: 160px;
+    height: 160px;
+    bottom: 8%;
+    right: 8%;
+    animation-delay: 1.5s;
+}
+
+.goat-three {
+    width: 120px;
+    height: 120px;
+    top: 45%;
+    right: 12%;
+    animation-delay: 3s;
+}
+
+@keyframes floatGoat {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(-8deg);
+    }
+
+    50% {
+        transform: translateY(-25px) rotate(8deg);
+    }
+}

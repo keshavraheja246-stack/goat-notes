@@ -1,3 +1,4 @@
+
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -12,12 +13,16 @@ export async function createClient() {
         getAll() {
           return cookieStore.getAll();
         },
+
         setAll(cookiesToSet) {
           try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            );
-          } catch {}
+            cookiesToSet.forEach(({ name, value, options }) => {
+              cookieStore.set(name, value, options);
+            });
+          } catch {
+            // Cookie updates may not be allowed in Server Components.
+            // Middleware handles session refreshes.
+          }
         },
       },
     },
@@ -27,14 +32,14 @@ export async function createClient() {
 }
 
 export async function getUser() {
-  const { auth } = await createClient();
+  const supabase = await createClient();
 
-  const userObject = await auth.getUser();
+  const { data, error } = await supabase.auth.getUser();
 
-  if (userObject.error) {
-    console.error(userObject.error);
+  if (error) {
     return null;
   }
 
-  return userObject.data.user;
+  return data.user;
 }
+

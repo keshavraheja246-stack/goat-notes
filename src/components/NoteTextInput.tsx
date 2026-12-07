@@ -39,7 +39,7 @@ function NoteTextInput({ noteId, startingNoteText }: Props) {
       value={noteText}
       onChange={handleUpdateNote}
       placeholder="Type your notes here.."
-      className="custom-scrollbar mb-4 h-full max-w-4xl resize-none border p-4 placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+      className="custom-scrollbar mb-4 h-96 max-w-4xl resize-y rounded-xl border-2 border-blue-400 p-4 text-lg placeholder:text-gray-400 focus-visible:ring-2 focus-visible:ring-blue-500"
     />
   );
 }

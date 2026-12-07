@@ -1,3 +1,4 @@
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -28,9 +29,11 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
+
           supabaseResponse = NextResponse.next({
             request,
           });
+
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options),
           );
@@ -39,51 +42,67 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
+  const pathname = request.nextUrl.pathname;
   const isAuthRoute =
-    request.nextUrl.pathname === "/login" ||
-    request.nextUrl.pathname === "/sign-up";
+    pathname === "/login" || pathname === "/sign-up";
 
-  if (isAuthRoute) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (user) {
-      return NextResponse.redirect(
-        new URL("/", process.env.NEXT_PUBLIC_BASE_URL),
-      );
-    }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Redirect logged-in users away from login/signup.
+  if (isAuthRoute && user) {
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
-  const { searchParams, pathname } = new URL(request.url);
+  // Find or create a note when a logged-in user opens the homepage.
+  if (pathname === "/" && !request.nextUrl.searchParams.get("noteId") && user) {
+    const baseUrl = request.nextUrl.origin;
 
-  if (!searchParams.get("noteId") && pathname === "/") {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    try {
+      const newestResponse = await fetch(
+        `${baseUrl}/api/fetch-newest-note?userId=${user.id}`,
+        { cache: "no-store" },
+      );
 
-    if (user) {
-      const { newestNoteId } = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}/api/fetch-newest-note?userId=${user.id}`,
-      ).then((res) => res.json());
+      if (!newestResponse.ok) {
+        console.error("Failed to fetch newest note:", newestResponse.status);
+        return supabaseResponse;
+      }
+
+      const { newestNoteId } = await newestResponse.json();
 
       if (newestNoteId) {
         const url = request.nextUrl.clone();
         url.searchParams.set("noteId", newestNoteId);
         return NextResponse.redirect(url);
-      } else {
-        const { noteId } = await fetch(
-          `${process.env.NEXT_PUBLIC_BASE_URL}/api/create-new-note?userId=${user.id}`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+      }
+
+      const createResponse = await fetch(
+        `${baseUrl}/api/create-new-note?userId=${user.id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
           },
-        ).then((res) => res.json());
+          cache: "no-store",
+        },
+      );
+
+      if (!createResponse.ok) {
+        console.error("Failed to create note:", createResponse.status);
+        return supabaseResponse;
+      }
+
+      const { noteId } = await createResponse.json();
+
+      if (noteId) {
         const url = request.nextUrl.clone();
         url.searchParams.set("noteId", noteId);
         return NextResponse.redirect(url);
       }
+    } catch (error) {
+      console.error("Middleware note error:", error);
     }
   }
 
